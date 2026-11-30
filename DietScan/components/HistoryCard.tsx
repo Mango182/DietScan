@@ -1,9 +1,12 @@
 import { Host, Icon } from "@expo/ui"
 import { View, Text, Alert } from "react-native"
 import { StyleSheet, Pressable } from "react-native"
+import { useTheme } from '@/constants/useTheme';
 
 
 function HistoryCard() {
+  const { theme } = useTheme();
+
   // View Icon
   const VIEW = Icon.select({
     ios: 'eye',
@@ -17,11 +20,12 @@ function HistoryCard() {
   });
 
   return (
-    
-    <View style={styles.container}>
+    // Card container
+    <View style={[styles.container, {borderColor: theme.border}]}>
+      
       {/* History Date */}
-      <Text style={styles.dateText}>
-        (xx/xx/xxxx)
+      <Text style={{ color: theme.text }}>
+        01/01/1999
       </Text>
 
       {/* View History Button */}
@@ -30,7 +34,7 @@ function HistoryCard() {
         style={styles.button}
       >
         <Host matchContents>
-          <Icon name={VIEW} color={"dodgerblue"}/>
+          <Icon name={VIEW} color={theme.primary}/>
         </Host>
       </Pressable>
 
@@ -40,7 +44,7 @@ function HistoryCard() {
         style={styles.button}
       >
         <Host matchContents>
-          <Icon name={DELETE} color={"red"}/>
+          <Icon name={DELETE} color={theme.danger}/>
         </Host>
       </Pressable>
     </View>
@@ -66,7 +70,6 @@ const styles = StyleSheet.create({
     padding: 10,
     marginVertical: 5,
     borderWidth: 1,
-    borderColor: "#ccc",
     borderRadius: 5,
   },
   dateText: {

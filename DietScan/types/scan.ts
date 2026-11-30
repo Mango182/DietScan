@@ -1,6 +1,9 @@
 import { Restriction } from '@/types/restriction';
 import { Zone } from '@/types/zone';
 
+/** What kind of paper was scanned: the monthly menu calendar, or a daily meal count sheet. */
+export type ScanMode = 'menu' | 'count';
+
 export type Scan = {
   id: number;
   imageUri: string;         // local file:// path to the perspective-corrected image
