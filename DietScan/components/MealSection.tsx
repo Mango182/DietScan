@@ -1,6 +1,18 @@
-import { StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Meal } from '@/data/sampleMeals';
-import { useTheme } from '@/constants/useTheme';
+import { useTheme } from '@/hooks/useTheme';
+import { confirmDelete } from '@/components/DeleteConfirmation';
+
+const ACTION_WIDTH = 76;
+const CARD_RADIUS = 20;
+// While closed, a right swipe is ignored here so it reaches the day carousel underneath
+const PASS_THROUGH = 10_000;
+
+type Props = {
+  meal: Meal;
+  onEdit?: (meal: Meal) => void;
+  onDelete?: (meal: Meal) => void;
+};
 
 /** Meal Section with items and restrictions listed */
 export default function MealSection({ meal }: { meal: Meal }) {

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WeekStrip from '@/components/WeekStrip';
 import MealSection from '@/components/MealSection';
 import { dateKey } from '@/data/sampleMeals';
-import { useTheme } from '@/constants/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 import EmptyMenu from '@/components/EmptyMenu';
 import SwipeCarousel from '@/components/SwipeCarousel';
 

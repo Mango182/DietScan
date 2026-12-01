@@ -8,7 +8,7 @@ import { ScanMode } from '@/types/scan';
 import DocumentScanner, {
   ScanDocumentResponseStatus,
 } from 'react-native-document-scanner-plugin';
-import { useTheme } from "@/constants/useTheme"
+import { useTheme } from "@/hooks/useTheme"
 import TabButton from '@/components/TabButton';
 import icons from '@/constants/navIcons';
 

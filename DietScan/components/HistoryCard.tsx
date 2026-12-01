@@ -1,7 +1,7 @@
 import { Host, Icon } from "@expo/ui"
 import { View, Text, Alert } from "react-native"
 import { StyleSheet, Pressable } from "react-native"
-import { useTheme } from '@/constants/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 
 
 function HistoryCard() {

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
 import { dateKey } from '@/data/sampleMeals';
-import { useTheme } from '@/constants/useTheme';
+import { useTheme } from '@/hooks/useTheme';
 import SwipeCarousel, { SwipeCarouselHandle } from './SwipeCarousel';
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -13,7 +13,6 @@ type Props = {
 
 export default function WeekStrip({ selected, onSelect }: Props) {
   const { theme } = useTheme();
-  const dark = useColorScheme() === 'dark';
   const todayKey = dateKey(new Date());
   const selectedKey = dateKey(selected);
   const carousel = useRef<SwipeCarouselHandle>(null);
@@ -46,9 +45,9 @@ export default function WeekStrip({ selected, onSelect }: Props) {
 
         return (
           <Pressable key={key} onPress={() => onSelect(d)} style={styles.day}>
-            <Text style={[styles.letter, { color: dark ? '#8e8e93' : '#6e6e73' }]}>{DAY_LETTERS[i]}</Text>
-            <View style={[styles.circle, isSelected && { backgroundColor: isToday ? theme.primary : theme.background }]}>
-              <Text style={[styles.number, { color: isSelected && !isToday ? (dark ? '#000' : '#fff') : textColor }]}>
+            <Text style={[styles.letter, { color: theme.muted }]}>{DAY_LETTERS[i]}</Text>
+            <View style={[styles.circle, isSelected && { backgroundColor: theme.primary }]}>
+              <Text style={[styles.number, { color: (isSelected && !isToday) ? theme.text : textColor }]}>
                 {d.getDate()}
               </Text>
             </View>
@@ -73,8 +72,7 @@ export default function WeekStrip({ selected, onSelect }: Props) {
     </View>
   );
 }
-
-// Defined outside WeekStrip so it isn't recreated (and remounted) on every render
+// Arrow component for the week strip carousel
 function Arrow({ direction, color, onPress }: { direction: 'left' | 'right'; color: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} style={styles.arrow} hitSlop={8}>
