@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SAMPLE_MEALS } from '@/data/sampleMeals';
-import { Meal } from '@/data/sampleMeals';
+import { Meal } from '@/types/meal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WeekStrip from '@/components/WeekStrip';
 import MealSection from '@/components/MealSection';
-import { dateKey } from '@/data/sampleMeals';
+import { dateKey } from '@/types/meal';
 import { useTheme } from '@/hooks/useTheme';
 import EmptyMenu from '@/components/EmptyMenu';
 import SwipeCarousel from '@/components/SwipeCarousel';
@@ -17,6 +17,13 @@ export default function HomeScreen() {
   const { theme } = useTheme();
 
   const [selected, setSelected] = useState(new Date());
+  const [mealsByDay, setMealsByDay] = useState(SAMPLE_MEALS);
+
+  const deleteMeal = (key: string, meal: Meal) =>
+    setMealsByDay(prev => ({ ...prev, [key]: (prev[key] ?? []).filter(m => m.type !== meal.type) }));
+
+  // TODO: route to an edit screen once one exists
+  const editMeal = (meal: Meal) => Alert.alert(`Edit ${meal.type}`, 'Editing is not implemented yet.');
   const isToday = dateKey(selected) === dateKey(new Date());
 
   // The day `offset` days away from the selected one
@@ -32,7 +39,7 @@ export default function HomeScreen() {
     const day = dayAt(offset);
     const key = dateKey(day);
     const dayIsToday = key === dateKey(new Date());
-    const meals: Meal[] = SAMPLE_MEALS[key] ?? [];
+    const meals: Meal[] = mealsByDay[key] ?? [];
 
     return (
       // Keyed by date so each day starts scrolled to the top
@@ -47,7 +54,9 @@ export default function HomeScreen() {
           )}
         </Text>
 
-        {meals.length > 0 ? meals.map(meal => <MealSection key={meal.type} meal={meal} />) : <EmptyMenu />}
+        {meals.length > 0 ? meals.map(meal => (
+            <MealSection key={meal.type} meal={meal} onEdit={editMeal} onDelete={m => deleteMeal(key, m)} />
+          )) : <EmptyMenu />}
       </ScrollView>
     );
   };

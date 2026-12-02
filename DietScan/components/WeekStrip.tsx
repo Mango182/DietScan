@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View, useColorScheme } from 'react-native';
-import { dateKey } from '@/data/sampleMeals';
+import { dateKey } from '@/types/meal';
 import { useTheme } from '@/hooks/useTheme';
 import SwipeCarousel, { SwipeCarouselHandle } from './SwipeCarousel';
 

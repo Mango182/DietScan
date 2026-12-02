@@ -25,30 +25,40 @@ type Props = {
  * and snaps to the neighbouring page. Built on Gesture Handler + Reanimated,
  * so the drag and the snap animation run on the UI thread.
  */
-export default function SwipeCarousel({ renderPage, onChange, pageKey, ref }: Props) {
+export default function SwipeCarousel({ renderPage, onChange, ref }: Props) {
   const [width, setWidth] = useState(0);
+  // Absolute index of the current page (JS side, decides what each slot renders)
+  const [center, setCenter] = useState(0);
   const pageWidth = useSharedValue(0);
+  // Same index on the UI side (decides where the track sits)
+  const index = useSharedValue(0);
   const offset = useSharedValue(0);
   const animating = useSharedValue(false);
 
   // Worklets call back into JS through a stable function, which reads the latest prop
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
-  const emitChange = (delta: -1 | 1) => onChangeRef.current(delta);
+  const emitChange = (delta: -1 | 1) => {
+    setCenter(c => c + delta);
+    onChangeRef.current(delta);
+  };
 
-  // After the parent re-renders with the new current page, jump back to center
+  // Once the new neighbours have rendered, allow the next swipe
   useLayoutEffect(() => {
-    offset.value = 0;
     animating.value = false;
-  }, [pageKey, width]);
+  }, [center]);
 
   // Settle the carousel to the next or previous page with an animation
   const settle = (delta: -1 | 1) => {
     'worklet';
     animating.value = true;
     offset.value = withTiming(-delta * pageWidth.value, { duration: DURATION }, finished => {
-      if (finished) scheduleOnRN(emitChange, delta);
-      else animating.value = false;
+      if (finished) {
+        // Move the track to the new page in the same frame, so nothing waits on React
+        index.value += delta;
+        offset.value = 0;
+        scheduleOnRN(emitChange, delta);
+      } else animating.value = false;
     });
   };
 
@@ -78,8 +88,13 @@ export default function SwipeCarousel({ renderPage, onChange, pageKey, ref }: Pr
   });
 
   const trackStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: offset.value - pageWidth.value }],
+    transform: [{ translateX: offset.value - index.value * pageWidth.value }],
   }));
+
+  // Slots are recycled by index mod 3, so pages that stay on screen keep their position and aren't remounted
+  const slots = ([-1, 0, 1] as const)
+    .map(page => ({ page, abs: center + page, slot: (((center + page) % 3) + 3) % 3 }))
+    .sort((a, b) => a.slot - b.slot);
 
   const onLayout = (e: LayoutChangeEvent) => {
     pageWidth.value = e.nativeEvent.layout.width;
@@ -91,8 +106,9 @@ export default function SwipeCarousel({ renderPage, onChange, pageKey, ref }: Pr
       <View style={styles.viewport} onLayout={onLayout}>
         {width > 0 && (
           <Animated.View style={[styles.track, { width: width * 3 }, trackStyle]}>
-            {([-1, 0, 1] as const).map(page => (
-              <View key={page} style={{ width }}>
+            {slots.map(({ page, abs, slot }) => (
+              // Each slot sits at row position `slot`; shift it to its absolute page position
+              <View key={slot} style={{ width, transform: [{ translateX: (abs - slot) * width }] }}>
                 {renderPage(page)}
               </View>
             ))}
