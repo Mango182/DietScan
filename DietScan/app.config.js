@@ -19,6 +19,12 @@ export default {
     slug: "dietscan",
     owner: "mango1823192",
     version: "1.0.0",
+    runtimeVersion: {
+      policy: "appVersion",
+    },
+    updates: {
+      url: "https://u.expo.dev/3422f5ef-dd3e-455a-8f59-8b801016c33f",
+    },
     orientation: "portrait",
     icon: "./assets/icon.png",
     userInterfaceStyle: "automatic",
