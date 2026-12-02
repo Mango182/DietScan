@@ -17,6 +17,7 @@ export default {
   expo: {
     name: APP_NAME,
     slug: "dietscan",
+    owner: "mango1823192",
     version: "1.0.0",
     orientation: "portrait",
     icon: "./assets/icon.png",
@@ -63,7 +64,7 @@ export default {
     extra: {
       appVariant: APP_VARIANT,
       eas: {
-        // projectId: "" // fill in if/when you run `eas init`
+        projectId: "3422f5ef-dd3e-455a-8f59-8b801016c33f",
       },
     },
     scheme: "dietscan",
