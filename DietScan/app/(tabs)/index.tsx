@@ -5,6 +5,7 @@ import { Meal } from '@/types/meal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WeekStrip from '@/components/WeekStrip';
 import MealSection from '@/components/MealSection';
+import EditMeal from '@/components/EditMeal';
 import { dateKey } from '@/types/meal';
 import { useTheme } from '@/hooks/useTheme';
 import EmptyMenu from '@/components/EmptyMenu';
@@ -19,11 +20,15 @@ export default function HomeScreen() {
   const [selected, setSelected] = useState(new Date());
   const [mealsByDay, setMealsByDay] = useState(SAMPLE_MEALS);
 
+  // Delete meal from the list for a specific day
   const deleteMeal = (key: string, meal: Meal) =>
     setMealsByDay(prev => ({ ...prev, [key]: (prev[key] ?? []).filter(m => m.type !== meal.type) }));
 
-  // TODO: route to an edit screen once one exists
-  const editMeal = (meal: Meal) => Alert.alert(`Edit ${meal.type}`, 'Editing is not implemented yet.');
+  // The meal open in the edit sheet (null = sheet closed)
+  const [editing, setEditing] = useState<{ key: string; meal: Meal } | null>(null);
+  const editMeal = (key: string, meal: Meal) => setEditing({ key, meal });
+  
+  // Check if today is the selected day
   const isToday = dateKey(selected) === dateKey(new Date());
 
   // The day `offset` days away from the selected one
@@ -55,7 +60,7 @@ export default function HomeScreen() {
         </Text>
 
         {meals.length > 0 ? meals.map(meal => (
-            <MealSection key={meal.type} meal={meal} onEdit={editMeal} onDelete={m => deleteMeal(key, m)} />
+            <MealSection key={meal.type} meal={meal} onEdit={m => editMeal(key, m)} onDelete={m => deleteMeal(key, m)} />
           )) : <EmptyMenu />}
       </ScrollView>
     );
@@ -83,6 +88,8 @@ export default function HomeScreen() {
       </View>
 
       <SwipeCarousel pageKey={dateKey(selected)} renderPage={renderDay} onChange={changeDay} />
+
+      <EditMeal dayKey={editing?.key ?? ''} meal={editing?.meal ?? null} onClose={() => setEditing(null)} />
     </View>
   );
 }
