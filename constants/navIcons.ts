@@ -5,6 +5,8 @@ const icons = {
   history: { ios: 'clock', android: 'history' },
   settings: { ios: 'gearshape.fill', android: 'settings' },
   camera: { ios: 'camera.fill', android: 'scan' },
+  check: { ios: 'checkmark', android: 'check' },
+  close: { ios: 'xmark', android: 'close' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
 export type TabIcon = keyof typeof icons;

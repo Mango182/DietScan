@@ -45,9 +45,9 @@ export default function WeekStrip({ selected, onSelect }: Props) {
 
         return (
           <Pressable key={key} onPress={() => onSelect(d)} style={styles.day}>
-            <Text style={[styles.letter, { color: theme.muted }]}>{DAY_LETTERS[i]}</Text>
+            <Text style={[styles.letter, { color: theme.placeholder }]}>{DAY_LETTERS[i]}</Text>
             <View style={[styles.circle, isSelected && { backgroundColor: theme.primary }]}>
-              <Text style={[styles.number, { color: (isSelected && !isToday) ? theme.text : textColor }]}>
+              <Text style={[styles.number, { color: textColor }]}>
                 {d.getDate()}
               </Text>
             </View>
