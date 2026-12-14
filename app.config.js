@@ -52,6 +52,7 @@ export default {
       },
     },
     plugins: [
+      "expo-sqlite",
       "expo-router",
       "expo-status-bar",
       [
