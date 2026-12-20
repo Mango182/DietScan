@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SAMPLE_MEALS } from '@/data/sampleMeals';
-import { Meal } from '@/types/meal';
+import { deleteMenu, getMenusBetween, saveMenu } from '@/db/menuRepo';
+import { Meal , dateKey } from '@/types/meal';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import WeekStrip from '@/components/WeekStrip';
 import MealSection from '@/components/MealSection';
 import EditMeal from '@/components/EditMeal';
-import { dateKey } from '@/types/meal';
+
 import { useTheme } from '@/hooks/useTheme';
 import EmptyMenu from '@/components/EmptyMenu';
 import SwipeCarousel from '@/components/SwipeCarousel';
@@ -18,18 +18,7 @@ export default function HomeScreen() {
   const { theme } = useTheme();
 
   const [selected, setSelected] = useState(new Date());
-  const [mealsByDay, setMealsByDay] = useState(SAMPLE_MEALS);
-
-  // Delete meal from the list for a specific day
-  const deleteMeal = (key: string, meal: Meal) =>
-    setMealsByDay(prev => ({ ...prev, [key]: (prev[key] ?? []).filter(m => m.type !== meal.type) }));
-
-  // The meal open in the edit sheet (null = sheet closed)
-  const [editing, setEditing] = useState<{ key: string; meal: Meal } | null>(null);
-  const editMeal = (key: string, meal: Meal) => setEditing({ key, meal });
-  
-  // Check if today is the selected day
-  const isToday = dateKey(selected) === dateKey(new Date());
+  const [mealsByDay, setMealsByDay] = useState<Record<string, Meal[]>>({});
 
   // The day `offset` days away from the selected one
   const dayAt = (offset: number) => {
@@ -37,6 +26,50 @@ export default function HomeScreen() {
     d.setDate(selected.getDate() + offset);
     return d;
   };
+
+  // Load a week either side of the selected day, so swiping to a neighbour is instant
+  const selectedKey = dateKey(selected);
+  const from = dateKey(dayAt(-7));
+  const to = dateKey(dayAt(7));
+  const loadMeals = useCallback(() => getMenusBetween(from, to), [from, to]);
+
+  useEffect(() => {
+    let cancelled = false; // ignore results that arrive after the user has moved on
+    loadMeals()
+      .then(meals => { if (!cancelled) setMealsByDay(meals); })
+      .catch(e => Alert.alert('Could not load meals', String(e)));
+    return () => { cancelled = true; };
+  }, [loadMeals]);
+
+  const reload = () =>
+    loadMeals()
+      .then(setMealsByDay)
+      .catch(e => Alert.alert('Could not load meals', String(e)));
+
+  // Delete a meal from the database
+  const deleteMeal = (key: string, meal: Meal) =>
+    deleteMenu(key, meal.type)
+      .then(reload)
+      .catch(e => Alert.alert('Could not delete meal', String(e)));
+
+  // The meal open in the edit sheet (null = sheet closed)
+  const [editing, setEditing] = useState<{ key: string; meal: Meal } | null>(null);
+  const editMeal = (key: string, meal: Meal) => setEditing({ key, meal });
+
+  // Save the edited food list and close the sheet
+  const saveMeal = (items: string[]) => {
+    if (!editing) return;
+    const { key, meal } = editing;
+    saveMenu(key, meal.type, items)
+      .then(() => {
+        setEditing(null);
+        return reload();
+      })
+      .catch(e => Alert.alert('Could not save meal', String(e)));
+  };
+
+  // Check if today is the selected day
+  const isToday = selectedKey === dateKey(new Date());
 
   const changeDay = (delta: -1 | 1) => setSelected(dayAt(delta));
 
@@ -89,7 +122,7 @@ export default function HomeScreen() {
 
       <SwipeCarousel pageKey={dateKey(selected)} renderPage={renderDay} onChange={changeDay} />
 
-      <EditMeal dayKey={editing?.key ?? ''} meal={editing?.meal ?? null} onClose={() => setEditing(null)} />
+      <EditMeal dayKey={editing?.key ?? ''} meal={editing?.meal ?? null} onClose={() => setEditing(null)} onSave={saveMeal} />
     </View>
   );
 }

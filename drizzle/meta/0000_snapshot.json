@@ -1,11 +1,50 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "325b4c68-fe6e-458d-954a-34f97bb00667",
+  "id": "0d6f6c1c-e895-4f48-b015-863a72d3f0b9",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "meal_items": {
-      "name": "meal_items",
+    "food": {
+      "name": "food",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "restrictions": {
+          "name": "restrictions",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "food_name_unique": {
+          "name": "food_name_unique",
+          "columns": [
+            "name"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "meal_count_items": {
+      "name": "meal_count_items",
       "columns": {
         "id": {
           "name": "id",
@@ -32,17 +71,17 @@
           "name": "amount",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false,
           "default": 0
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "meal_items_sheet_id_meal_sheets_id_fk": {
-          "name": "meal_items_sheet_id_meal_sheets_id_fk",
-          "tableFrom": "meal_items",
-          "tableTo": "meal_sheets",
+        "meal_count_items_sheet_id_meal_count_sheets_id_fk": {
+          "name": "meal_count_items_sheet_id_meal_count_sheets_id_fk",
+          "tableFrom": "meal_count_items",
+          "tableTo": "meal_count_sheets",
           "columnsFrom": [
             "sheet_id"
           ],
@@ -57,8 +96,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "meal_sheets": {
-      "name": "meal_sheets",
+    "meal_count_sheets": {
+      "name": "meal_count_sheets",
       "columns": {
         "id": {
           "name": "id",
@@ -86,7 +125,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": 0
         },
         "image_uri": {
           "name": "image_uri",
@@ -96,9 +136,125 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "sheet_date_meal_idx": {
+          "name": "sheet_date_meal_idx",
+          "columns": [
+            "date",
+            "meal_type"
+          ],
+          "isUnique": true
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "menu": {
+      "name": "menu",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "meal_type": {
+          "name": "meal_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "menu_date_meal_idx": {
+          "name": "menu_date_meal_idx",
+          "columns": [
+            "date",
+            "meal_type"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "menu_food": {
+      "name": "menu_food",
+      "columns": {
+        "menu_id": {
+          "name": "menu_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "food_id": {
+          "name": "food_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "menu_food_menu_id_menu_id_fk": {
+          "name": "menu_food_menu_id_menu_id_fk",
+          "tableFrom": "menu_food",
+          "tableTo": "menu",
+          "columnsFrom": [
+            "menu_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "menu_food_food_id_food_id_fk": {
+          "name": "menu_food_food_id_food_id_fk",
+          "tableFrom": "menu_food",
+          "tableTo": "food",
+          "columnsFrom": [
+            "food_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "menu_food_menu_id_food_id_pk": {
+          "columns": [
+            "menu_id",
+            "food_id"
+          ],
+          "name": "menu_food_menu_id_food_id_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }

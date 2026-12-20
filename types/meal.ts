@@ -4,6 +4,7 @@ import { Restriction } from '@/types/restriction';
 export type MealType = 'Lunch' | 'Supper' ;
 
 export type Meal = {
+  id: number;
   type: MealType;
   items: string[];
   restrictions?: Restriction[];

@@ -11,6 +11,8 @@ type Props = {
   dayKey: string;
   meal: Meal | null;
   onClose: () => void;
+  /** Called with the food names when the confirm button is pressed */
+  onSave: (items: string[]) => void;
 };
 
 // Convert a date key to a date string
@@ -28,7 +30,7 @@ let nextItemId = 0;
 const newItem = (name: string): Item => ({ id: nextItemId++, name });
 
 /** Bottom sheet for editing a meal */
-export default function EditMeal({ dayKey, meal, onClose }: Props) {
+export default function EditMeal({ dayKey, meal, onClose, onSave }: Props) {
   const { theme } = useTheme();
 
   // Sheet Header
@@ -118,7 +120,11 @@ export default function EditMeal({ dayKey, meal, onClose }: Props) {
 
           {/* Confirm button */}
           <Pressable
-            onPress={() => alert('Confirmed!')}
+            onPress={() => {
+              // Include text still in the add box, so it isn't silently dropped
+              const names = [...items.map(item => item.name), draft].map(n => n.trim()).filter(Boolean);
+              onSave(names);
+            }}
             style={({ pressed }) => [styles.confirmButton, { backgroundColor: theme.primary }, { opacity: pressed ? 0.7 : 1 }]}
           >
             <SymbolView name={icons.check} size={24} tintColor="#fff" />

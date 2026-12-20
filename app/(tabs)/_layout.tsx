@@ -1,6 +1,6 @@
-import { Tabs, TabList, TabTrigger, TabSlot, TabTriggerSlotProps } from 'expo-router/ui';
+import { Tabs, TabList, TabTrigger, TabSlot } from 'expo-router/ui';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { SymbolView, SymbolViewProps } from 'expo-symbols';
+import { SymbolView } from 'expo-symbols';
 import { router, usePathname } from 'expo-router';
 import { Pressable, StyleSheet, View, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

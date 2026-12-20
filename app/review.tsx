@@ -1,5 +1,5 @@
 import { View, Text, Image } from 'react-native';
-import { useLocalSearchParams, useRoute } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScanMode } from '@/types/scan';
 

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { SymbolView, SymbolViewProps } from 'expo-symbols';
+import { SymbolView } from 'expo-symbols';
 import { TabTriggerSlotProps } from 'expo-router/ui';
 import { useTheme } from "@/hooks/useTheme";
 import icons, { TabIcon } from "@/constants/navIcons";

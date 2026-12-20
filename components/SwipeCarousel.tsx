@@ -37,7 +37,9 @@ export default function SwipeCarousel({ renderPage, onChange, ref }: Props) {
 
   // Worklets call back into JS through a stable function, which reads the latest prop
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange;
+  });
   const emitChange = (delta: -1 | 1) => {
     setCenter(c => c + delta);
     onChangeRef.current(delta);
@@ -45,26 +47,26 @@ export default function SwipeCarousel({ renderPage, onChange, ref }: Props) {
 
   // Once the new neighbours have rendered, allow the next swipe
   useLayoutEffect(() => {
-    animating.value = false;
-  }, [center]);
+    animating.set(false);
+  }, [center, animating]);
 
   // Settle the carousel to the next or previous page with an animation
   const settle = (delta: -1 | 1) => {
     'worklet';
-    animating.value = true;
-    offset.value = withTiming(-delta * pageWidth.value, { duration: DURATION }, finished => {
+    animating.set(true);
+    offset.set(withTiming(-delta * pageWidth.get(), { duration: DURATION }, finished => {
       if (finished) {
         // Move the track to the new page in the same frame, so nothing waits on React
-        index.value += delta;
-        offset.value = 0;
+        index.set(index.get() + delta);
+        offset.set(0);
         scheduleOnRN(emitChange, delta);
-      } else animating.value = false;
-    });
+      } else animating.set(false);
+    }));
   };
 
   useImperativeHandle(ref, () => ({
-    next: () => !animating.value && settle(1),
-    prev: () => !animating.value && settle(-1),
+    next: () => !animating.get() && settle(1),
+    prev: () => !animating.get() && settle(-1),
   }));
 
   // Pan gesture for the carousel
@@ -74,21 +76,21 @@ export default function SwipeCarousel({ renderPage, onChange, ref }: Props) {
     failOffsetY: [-10, 10],
     onUpdate: e => {
       'worklet';
-      if (animating.value) return;
-      offset.value = e.translationX;
+      if (animating.get()) return;
+      offset.set(e.translationX);
     },
     onDeactivate: e => {
       'worklet';
-      if (animating.value) return;
-      const threshold = pageWidth.value * DISTANCE_THRESHOLD;
+      if (animating.get()) return;
+      const threshold = pageWidth.get() * DISTANCE_THRESHOLD;
       if (!e.canceled && (e.translationX < -threshold || e.velocityX < -VELOCITY_THRESHOLD)) settle(1);
       else if (!e.canceled && (e.translationX > threshold || e.velocityX > VELOCITY_THRESHOLD)) settle(-1);
-      else offset.value = withSpring(0);
+      else offset.set(withSpring(0));
     },
   });
 
   const trackStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: offset.value - index.value * pageWidth.value }],
+    transform: [{ translateX: offset.get() - index.get() * pageWidth.get() }],
   }));
 
   // Slots are recycled by index mod 3, so pages that stay on screen keep their position and aren't remounted
@@ -97,7 +99,7 @@ export default function SwipeCarousel({ renderPage, onChange, ref }: Props) {
     .sort((a, b) => a.slot - b.slot);
 
   const onLayout = (e: LayoutChangeEvent) => {
-    pageWidth.value = e.nativeEvent.layout.width;
+    pageWidth.set(e.nativeEvent.layout.width);
     setWidth(e.nativeEvent.layout.width);
   };
 

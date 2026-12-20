@@ -5,7 +5,7 @@ import { useTheme } from "@/hooks/useTheme"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 
-export default function history() {
+export default function History() {
   const insets = useSafeAreaInsets();
   const { theme } = useTheme();
 

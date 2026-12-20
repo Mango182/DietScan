@@ -6,6 +6,7 @@ import migrations from '@/drizzle/migrations';
 import { View, Text } from 'react-native';
 
 export default function RootLayout() {
+  // Check database migrations before showing app
   const { success, error } = useMigrations(db, migrations);
 
   if (error) {
