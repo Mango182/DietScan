@@ -52,6 +52,9 @@ export default {
       },
     },
     plugins: [
+      // Only the dev app registers the exp+dietscan:// link used by the
+      // `expo start` QR code; otherwise the release app can open it instead.
+      ["expo-dev-client", { addGeneratedScheme: IS_DEV }],
       "expo-sqlite",
       "expo-router",
       "expo-status-bar",
